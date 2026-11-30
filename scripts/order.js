@@ -179,16 +179,19 @@ function setupAutocomplete(input, suggestions) {
 setupAutocomplete(fromInput, document.getElementById("fromAc"));
 setupAutocomplete(toInput, document.getElementById("toAc"));
 
-// Логика выбора размера посылки
-sizes.forEach((element) => {
-  element.addEventListener("click", () => {
-    sizes.forEach((c) =>
-      c.classList.toggle(
-        "is-active",
-        c.dataset.value === element.dataset.value,
-      ),
-    );
-    renderInfo();
+// Логика выбора размера посылки и скорости доставки
+[sizes, speeds].forEach((group) => {
+  group.forEach((element) => {
+    element.addEventListener("click", () => {
+      group.forEach((c) =>
+        c.classList.toggle(
+          "is-active",
+          c.dataset.value === element.dataset.value,
+        ),
+      );
+      renderInfo();
+      // resetCalculation();
+    });
   });
 });
 
@@ -309,6 +312,15 @@ calcButton.addEventListener("click", async () => {
     // Рассчитываем длительность доставки
     let duration = Math.min(30, 1 + Math.ceil(km / 80));
 
+    // Увеличиваем стоимость на 15% и сокращаем срок на 30%
+    const speed = document.querySelector(".main-speed-card.is-active").dataset
+      .value;
+
+    if (speed === "fast") {
+      total = Math.ceil(total * 1.15);
+      duration = Math.ceil(duration - duration * 0.3);
+    }
+
     // Сохраняем результаты расчета
     calculation = {
       from: fromInput.value,
@@ -318,6 +330,7 @@ calcButton.addEventListener("click", async () => {
       duration: duration,
       rate: RATES[size],
       total: total,
+      speed: speed,
     };
 
     // Выводим результат на экран
@@ -382,7 +395,7 @@ submitButton.addEventListener("click", () => {
 
   // Проверяем телефон
   if (!phone) {
-    alert("Введите корректный телефон (минимум 10 цифр)");
+    alert("Введите корректный телефон");
     return;
   }
 
